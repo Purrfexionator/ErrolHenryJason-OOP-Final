@@ -1,1 +1,7 @@
-{"name":"test"}
+{
+    "name": "test",
+    "checklist": [{
+        "name": "win",
+        "checked": false
+    }]
+}
