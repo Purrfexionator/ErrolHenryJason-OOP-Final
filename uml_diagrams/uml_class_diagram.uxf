@@ -1,0 +1,8 @@
+<diagram program="umletino" version="15.1"><zoom_level>9</zoom_level><element><id>UMLClass</id><coordinates><x>207</x><y>126</y><w>126</w><h>81</h></coordinates><panel_attributes>Notebook
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>207</x><y>225</y><w>126</w><h>81</h></coordinates><panel_attributes>NotebookEntry
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>207</x><y>324</y><w>126</w><h>81</h></coordinates><panel_attributes>ChecklistEntry
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>450</x><y>126</y><w>126</w><h>81</h></coordinates><panel_attributes>MainGUI
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>450</x><y>225</y><w>126</w><h>81</h></coordinates><panel_attributes>NewEntryGUI
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>450</x><y>324</y><w>126</w><h>81</h></coordinates><panel_attributes>ViewEntryGUI
+--</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>450</x><y>423</y><w>126</w><h>81</h></coordinates><panel_attributes>EditEntryGUI
+--</panel_attributes><additional_attributes></additional_attributes></element></diagram>
