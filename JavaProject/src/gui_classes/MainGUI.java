@@ -1,4 +1,7 @@
 package gui_classes;
+import java.io.IOException;
+
+import data_classes.*;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
