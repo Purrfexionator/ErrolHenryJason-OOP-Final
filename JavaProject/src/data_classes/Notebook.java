@@ -12,7 +12,7 @@ public class Notebook {
 	public static final String DIRECTORY = "notebook_data/";
 	public static final String EXTENSION = ".nb";
 	
-	public ArrayList<NotebookEntry> entries;
+	private ArrayList<NotebookEntry> entries;
 	
 	public Notebook()
 	{
@@ -45,5 +45,14 @@ public class Notebook {
 		Notebook test = new Notebook();
 		test.readFromDisk();
 		System.out.println(test.entries.get(0).toString());
+	}
+	
+	public void AddEntry(NotebookEntry entry) {
+		entries.add(entry);
+	}
+	
+	public ArrayList<NotebookEntry> GetAllEntries(){
+		ArrayList<NotebookEntry> all = (ArrayList<NotebookEntry>) entries.clone();
+		return all;
 	}
 }

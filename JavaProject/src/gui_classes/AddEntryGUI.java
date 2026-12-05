@@ -1,34 +1,55 @@
 package gui_classes;
+import data_classes.*;
 
 import javax.swing.*;
+
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 
 public class AddEntryGUI extends JFrame{
-	private JTextField txtAddable;
 	
+	private JTextField entryName;
+	
+	private JButton bSave;
 	private JButton bCancel;
 
 	public AddEntryGUI() {
-		this.setSize(200,200);
+		this.setSize(400,400);
 		getContentPane().setLayout(null);
 		
-		txtAddable = new JTextField();
-		txtAddable.setText("addable");
-		txtAddable.setBounds(43, 77, 96, 18);
-		getContentPane().add(txtAddable);
-		txtAddable.setColumns(10);
+		entryName = new JTextField();
+		entryName.setBounds(43, 77, 96, 18);
 		
-		bCancel = new JButton("Back plz");
-		bCancel.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				dispose();
-			}
-		});
-		bCancel.setBounds(92, 133, 84, 20);
+		bSave = new JButton("Save");
+		bSave.setBounds(35, 321, 84, 20);
+		
+		bCancel = new JButton("Cancel");
+		bCancel.setBounds(292, 321, 84, 20);	
+		
+		getContentPane().add(bSave);
 		getContentPane().add(bCancel);
+		getContentPane().add(entryName);
 		
-		System.out.println("hi i can add things");
+		ActionListener actions = new ActionListener() {
+
+			public void actionPerformed(ActionEvent e) 
+			{
+				if (e.getSource()==bSave)
+				{
+					MainGUI.notebook.AddEntry(new NotebookEntry(entryName.getText()) );
+					System.out.println(MainGUI.notebook.GetAllEntries());
+					MainGUI.mainGUI.refresh();
+				}
+				else if (e.getSource()==bCancel)
+				{
+					MainGUI.mainGUI.refresh();
+				}
+			}
+		};
+		bSave.addActionListener(actions);
+		bCancel.addActionListener(actions);
+		
+		this.setVisible(true);
 	}
 	
 }
