@@ -22,6 +22,10 @@ public class EditEntryGUI extends JFrame{
 		bCancel = new JButton("Cancel");
 		bCancel.setBounds(292, 321, 84, 20);	
 		
+		JLabel lblNewLabel = new JLabel("Editing entry");
+		lblNewLabel.setBounds(45, 30, 103, 12);
+		getContentPane().add(lblNewLabel);
+		
 		getContentPane().add(bSave);
 		getContentPane().add(bCancel);
 		
@@ -31,12 +35,14 @@ public class EditEntryGUI extends JFrame{
 			{
 				if (e.getSource()==bSave)
 				{
-					MainGUI.mainGUI.refresh();
+					//TODO: resave entry with new data
 				}
 				else if (e.getSource()==bCancel)
 				{
-					MainGUI.mainGUI.refresh();
+					//TODO: do not save the changed data
 				}
+				MainGUI.mainGUI.openFrame.setVisible(true);
+				dispose();
 			}
 		};
 		bSave.addActionListener(actions);

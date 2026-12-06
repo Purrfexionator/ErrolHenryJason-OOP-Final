@@ -5,13 +5,9 @@ import data_classes.*;
 
 import javax.swing.*;
 
-import java.awt.Color;
-import java.awt.Dimension;
+import java.awt.*;
 import java.awt.event.*;
 import java.awt.FlowLayout;
-import java.awt.Component;
-import java.awt.BorderLayout;
-import java.awt.GridLayout;
 
 public class MainGUI extends JFrame{
 
@@ -26,7 +22,6 @@ public class MainGUI extends JFrame{
 	
 	private JButton bAdd;
 	private JButton bView;
-	private JButton bEdit;
 	
 	private JPanel scrollArea;
 
@@ -41,28 +36,26 @@ public class MainGUI extends JFrame{
 		bView = new JButton("View Entry");
 		bView.setBounds(381, 269, 84, 20);
 		
-		bEdit = new JButton("Edit Entry");
-		bEdit.setBounds(381, 323, 84, 20);
 		
 		getContentPane().add(bAdd);
 		getContentPane().add(bView);
-		getContentPane().add(bEdit);
 
 		//scroll panel
 		scrollArea = new JPanel();
 		
 		
 		
-		JScrollPane scrollPane = new JScrollPane(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+		JScrollPane scrollPane = new JScrollPane(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-		scrollArea.setBounds(40, 40, 50, 500);
-		scrollPane.setBounds(63, 79, 300, 50);
+		scrollArea.setBounds(40, 40, 500, 500);
+		scrollPane.setBounds(63, 79, 300, 500);
 		
 		
 			
 		getContentPane().add(scrollPane);
+		getContentPane().add(scrollArea);
 		scrollArea.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
-
+		
 		scrollPane.setViewportView(scrollArea);
 		
 		//action listener
@@ -78,16 +71,11 @@ public class MainGUI extends JFrame{
 				{
 					ViewEntry();
 				}
-				else if (e.getSource()==bEdit)
-				{
-					EditEntry();
-				}
 			}
 		};
 		
 		bAdd.addActionListener(actions);
 		bView.addActionListener(actions);
-		bEdit.addActionListener(actions);
 		
 		this.setVisible(true);
 		
@@ -100,11 +88,6 @@ public class MainGUI extends JFrame{
 	
 	public void ViewEntry() {
 		openFrame = new ViewEntryGUI();
-		mainGUI.setVisible(false);
-	}
-	
-	public void EditEntry() {
-		openFrame = new EditEntryGUI();
 		mainGUI.setVisible(false);
 	}
 	

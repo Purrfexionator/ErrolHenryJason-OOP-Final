@@ -36,6 +36,7 @@ public class AddEntryGUI extends JFrame{
 			{
 				if (e.getSource()==bSave)
 				{
+					//save to disc individual entry
 					MainGUI.notebook.AddEntry(new NotebookEntry(entryName.getText()) );
 					System.out.println(MainGUI.notebook.GetAllEntries());
 					MainGUI.mainGUI.refresh();

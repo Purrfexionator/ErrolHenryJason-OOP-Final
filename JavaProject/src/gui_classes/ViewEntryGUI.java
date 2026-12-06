@@ -6,39 +6,48 @@ import java.awt.event.ActionListener;
 import javax.swing.*;
 
 public class ViewEntryGUI extends JFrame{
-	private JButton bSave;
-	private JButton bCancel;
+	private JButton bEdit;
+	private JButton bClose;
 
 	public ViewEntryGUI() {
 		this.setSize(400,400);
 		getContentPane().setLayout(null);
 		
-		bSave = new JButton("Save");
-		bSave.setBounds(35, 321, 84, 20);
+		bEdit = new JButton("Edit");
+		bEdit.setBounds(35, 321, 84, 20);
 		
-		bCancel = new JButton("Cancel");
-		bCancel.setBounds(292, 321, 84, 20);	
+		bClose = new JButton("Close");
+		bClose.setBounds(292, 321, 84, 20);	
 		
-		getContentPane().add(bSave);
-		getContentPane().add(bCancel);
+		getContentPane().add(bEdit);
+		getContentPane().add(bClose);
+		
+		JLabel lblNewLabel = new JLabel("Viewing entry");
+		lblNewLabel.setBounds(45, 30, 103, 12);
+		getContentPane().add(lblNewLabel);
 		
 		ActionListener actions = new ActionListener() {
 
 			public void actionPerformed(ActionEvent e) 
 			{
-				if (e.getSource()==bSave)
+				if (e.getSource()==bEdit)
 				{
-					MainGUI.mainGUI.refresh();
+					EditEntry();
 				}
-				else if (e.getSource()==bCancel)
+				else if (e.getSource()==bClose)
 				{
 					MainGUI.mainGUI.refresh();
 				}
 			}
 		};
-		bSave.addActionListener(actions);
-		bCancel.addActionListener(actions);
+		bEdit.addActionListener(actions);
+		bClose.addActionListener(actions);
 		
 		this.setVisible(true);
+	}
+	
+	public void EditEntry() {
+		new EditEntryGUI();
+		this.setVisible(false);
 	}
 }
