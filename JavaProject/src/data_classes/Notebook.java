@@ -51,8 +51,17 @@ public class Notebook {
 		entries.add(entry);
 	}
 	
-	public ArrayList<NotebookEntry> GetAllEntries(){
+	public ArrayList<NotebookEntry> GetAllEntries() {
 		ArrayList<NotebookEntry> all = (ArrayList<NotebookEntry>) entries.clone();
 		return all;
+	}
+	
+	public ArrayList<NotebookEntry> SearchEntries(String key) {
+		ArrayList<NotebookEntry> result = new ArrayList<NotebookEntry>();
+		for (int i = 0; i < entries.size(); i ++) {
+			NotebookEntry e = entries.get(i);
+			if (e.name.contains(key)) result.add(e);
+		}
+		return result;
 	}
 }

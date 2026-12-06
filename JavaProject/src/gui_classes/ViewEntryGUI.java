@@ -47,7 +47,7 @@ public class ViewEntryGUI extends JFrame{
 	}
 	
 	public void EditEntry() {
-		new EditEntryGUI();
+		//new EditEntryGUI();
 		this.setVisible(false);
 	}
 }
