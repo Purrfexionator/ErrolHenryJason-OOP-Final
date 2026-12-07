@@ -9,11 +9,16 @@ import java.util.ArrayList;
 public class NotebookEntry {
 
 	public String name;
+	public float playtime;
+	public ArrayList<String> tags;
 	private ArrayList<ChecklistEntry> checklist;
 	
 	public NotebookEntry(String name)
 	{
 		this.name = name;
+		this.playtime = 0;
+		
+		this.tags = new ArrayList<String>();
 		this.checklist = new ArrayList<ChecklistEntry>();
 		this.checklist.add(new ChecklistEntry("win"));
 	}
@@ -21,12 +26,21 @@ public class NotebookEntry {
 	public NotebookEntry(JSONObject json)
 	{
 		this.name = json.getString("name");
+		this.playtime = json.getFloat("playtime");
+		
+		this.tags = new ArrayList<String>();
 		this.checklist = new ArrayList<ChecklistEntry>();
 		
-		JSONArray checks = json.getJSONArray("checklist");
-		for (int i = 0; i < checks.length(); i ++)
+		JSONArray tagArray = json.getJSONArray("tags");
+		for (int i = 0; i < tagArray.length(); i ++)
 		{
-			JSONObject checkData = checks.getJSONObject(i);
+			this.tags.add(tagArray.getString(i));
+		}
+		
+		JSONArray checkArray = json.getJSONArray("checklist");
+		for (int i = 0; i < checkArray.length(); i ++)
+		{
+			JSONObject checkData = checkArray.getJSONObject(i);
 			this.checklist.add(new ChecklistEntry(checkData));
 		}
 	}
@@ -35,13 +49,21 @@ public class NotebookEntry {
 	{
 		JSONObject json = new JSONObject();
 		json.put("name", name);
+		json.put("playtime", playtime);
 		
-		JSONArray checks = new JSONArray();
+		JSONArray tagArray = new JSONArray();
+		for (int i = 0; i < tags.size(); i ++)
+		{
+			tagArray.put(tags.get(i));
+		}
+		json.put("tags", tagArray);
+		
+		JSONArray checkArray = new JSONArray();
 		for (int i = 0; i < checklist.size(); i ++)
 		{
-			checks.put(checklist.get(i).toJSON());
+			checkArray.put(checklist.get(i).toJSON());
 		}
-		json.put("checklist", checks);
+		json.put("checklist", checkArray);
 		
 		return json;
 	}

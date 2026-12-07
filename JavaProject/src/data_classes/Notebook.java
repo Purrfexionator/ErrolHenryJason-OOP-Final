@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Comparator;
 
 import org.json.JSONObject;
 
@@ -56,12 +57,29 @@ public class Notebook {
 		return all;
 	}
 	
-	public ArrayList<NotebookEntry> SearchEntries(String key) {
+	public ArrayList<NotebookEntry> SearchEntries(String key, String[] tags, boolean sortByPlaytime) {
 		ArrayList<NotebookEntry> result = new ArrayList<NotebookEntry>();
 		for (int i = 0; i < entries.size(); i ++) {
 			NotebookEntry e = entries.get(i);
-			if (e.name.contains(key)) result.add(e);
+			
+			// check if entry name contains key
+			boolean hasKey = e.name.contains(key);
+			
+			// check if entry has all tags
+			boolean hasTag = true;
+			for (int j = 0; j < tags.length; j ++)
+			{
+				if (!e.tags.contains(tags[i])) hasTag = false;
+			}
+			
+			// add entry to result list if criteria is met
+			if (hasKey && hasTag) result.add(e);
 		}
+		
+		// sort result list with specified sorting mode
+		if (sortByPlaytime) result.sort((o1, o2) -> Float.compare(o1.playtime, o2.playtime));
+		else result.sort((o1, o2) -> o1.name.compareTo(o2.name));
+		
 		return result;
 	}
 }
