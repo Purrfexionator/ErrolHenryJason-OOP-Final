@@ -1,0 +1,64 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>3350</w><h>1897</h></coordinates><panel_attributes>title=SD-01 - Browse Notebook and Load Saved Games (UC-01)
+desc=Startup on Swing event-dispatch thread. Theme and routine widget construction omitted. File and entry loops show representative instances.
+autoTick=true
+obj=User~u ACTOR
+obj=MainGUI (static entry point)~app
+obj=_notebook : Notebook_~n CREATED_LATER EXECUTION
+obj=_storage : NotebookStorage_~s CREATED_LATER EXECUTION
+obj=_entry : NotebookEntry_~e CREATED_LATER EXECUTION
+obj=_main : MainGUI_~m CREATED_LATER EXECUTION
+
+u-&gt;app : Launch application (main(args)); on=app
+app.&gt;n : new Notebook()
+n.&gt;s : new NotebookStorage(Path.of(DIRECTORY))
+s: Normalize storage directory
+s.&gt;n : storage; off=s
+n: Initialize entries and store repository
+n.&gt;app : notebook; off=n
+app-&gt;&gt;&gt;n : readFromDisk(); on=n
+n-&gt;&gt;&gt;s : loadAll(warnings); on=s
+combinedFragment=alt~load
+s:[directory accessible]
+s: Create directory and list sorted files
+combinedFragment=loop~files s e
+s:[each regular .nb file]
+s: Read file and parse JSONObject
+combinedFragment=alt~file s e
+s:[JSON and entry valid]
+s.&gt;e : new NotebookEntry(json)
+e: Read tags and objectives, validate fields
+e.&gt;s : entry; off=e
+s: Check file name matches game name, add to loaded list
+..=file
+s:[invalid file or entry]
+s: Add warning and skip file
+--=file
+--=files
+s.&gt;n : loaded entries; off=s
+n: Clear existing entries
+combinedFragment=loop~names n e
+n:[each loaded entry]
+n-&gt;&gt;&gt;n + : validateName(entry.getName(), null)
+tick=
+n: Add valid entry or append warning
+--=names
+n.&gt;app : warnings; off=n
+app.&gt;m : new MainGUI(notebook)
+m-&gt;&gt;&gt;m + : refreshList()
+tick=
+ref=n m : SD-02 shared refreshList behavior
+m.&gt;app : main; off=m
+app-&gt;&gt;&gt;m : setVisible(true); on=m
+m.&gt;app : void; off=m
+app.&gt;u : Notebook displayed
+combinedFragment=opt~warn
+app:[warnings not empty]
+app.&gt;u : Warning dialog with skipped games
+--=warn
+..=load
+s.&gt;n : IOException
+n.&gt;app : IOException
+app.&gt;u : Storage error dialog
+--=load
+off=app
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

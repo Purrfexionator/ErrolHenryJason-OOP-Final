@@ -1,0 +1,30 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>1460</w><h>841</h></coordinates><panel_attributes>title=SD-06b - Refresh playtime on document change (UC-08)
+desc=Expansion of SD-06a ref, not a later interaction. The JTextField lifeline represents its document notification; the registered listener calls refreshPlaytime().
+autoTick=true
+obj=_form : EntryForm_~f
+obj=_playtimeField : JTextField_~t
+obj=_timeProgress : JProgressBar_~p
+
+t-&gt;&gt;&gt;f : DocumentListener callback; on=f
+f-&gt;&gt;&gt;f + : refreshPlaytime()
+tick=
+f-&gt;&gt;&gt;t : getText(); on=t
+t.&gt;f : value; off=t
+f-&gt;&gt;&gt;f + : parseHours(value)
+tick=
+combinedFragment=alt~valid
+f:[finite nonnegative hours]
+f-&gt;&gt;&gt;f + : getPlaytimeMilestone(hours)
+tick=
+f: Calculate percentage capped at 100
+f-&gt;&gt;&gt;p : setValue(rounded percentage); on=p
+f-&gt;&gt;&gt;p : setString(hours / milestone or final milestone)
+p.&gt;f : void; off=p
+..=valid
+f:[invalid input]
+f-&gt;&gt;&gt;p : setValue(0); on=p
+f-&gt;&gt;&gt;p : setString(Enter valid playtime)
+p.&gt;f : void; off=p
+--=valid
+f.&gt;t : void; off=f
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

@@ -1,0 +1,99 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>1600</w><h>2942</h></coordinates><panel_attributes>title=SD-02 - Search, Sort and Filter Entries (UC-02 to UC-04)
+desc=All three controls trigger refreshList(). The revised filters use playtime and objective completion. Swing widget calls are summarized where appropriate.
+autoTick=true
+obj=User~u ACTOR
+obj=_main : MainGUI_~m
+obj=_notebook : Notebook_~n
+obj=_entry : NotebookEntry_~e
+obj=_objective : ChecklistEntry_~c
+
+combinedFragment=alt~trigger u m
+u:[search text changed or Clear clicked]
+u-&gt;m : Edit search text / clear query
+..=trigger
+u:[sort option changed]
+u-&gt;m : Select sorting option
+..=trigger
+u:[filter option changed]
+u-&gt;m : Select progress filter
+--=trigger
+on=m
+m-&gt;&gt;&gt;m + : refreshList()
+tick=
+on=m
+m: Read selected entry, query, sort and filter
+m-&gt;&gt;&gt;n : getAllEntries(); on=n
+n.&gt;m : all (copy of entries); off=n
+m-&gt;&gt;&gt;n : findEntries(query, sort, filter); on=n
+n: Normalize search query
+combinedFragment=loop~scan n c
+n:[each entry]
+n-&gt;&gt;&gt;e : getName(); on=e
+e.&gt;n : name; off=e
+n-&gt;&gt;&gt;e : getTags(); on=e
+e.&gt;n : tags; off=e
+n: Match name or any tag, ignoring case
+combinedFragment=alt~status n c
+n:[Not started or In progress]
+n-&gt;&gt;&gt;e : getPlaytime(); on=e
+e.&gt;n : hours; off=e
+n-&gt;&gt;&gt;e : getCompletedCount(); on=e
+combinedFragment=loop~checks e c
+e:[each objective]
+e-&gt;&gt;&gt;c : isChecked(); on=c
+c.&gt;e : checked; off=c
+--=checks
+e.&gt;n : completed count; off=e
+n: Not started = hours == 0 and count == 0
+n: In progress = (hours &gt; 0 or count &gt; 0) and not complete
+combinedFragment=opt~iscomplete n e
+n:[In progress and progress recorded]
+n-&gt;&gt;&gt;e : isComplete(); on=e
+e.&gt;n : complete; off=e
+--=iscomplete
+..=status
+n:[Completed]
+n-&gt;&gt;&gt;e : isComplete(); on=e
+e.&gt;n : complete; off=e
+..=status
+n:[All games]
+n: statusMatches = true
+--=status
+combinedFragment=opt~match n e
+n:[name/tag match and status match]
+n: Add entry to result
+--=match
+--=scan
+combinedFragment=alt~sort n e
+n:[Most Playtime]
+n: Sort by getPlaytime() descending, then name
+..=sort
+n:[Completion]
+n: Sort by getCompletionPercentage() descending, then name
+..=sort
+n:[Alphabetical]
+n: Sort by getName(), case-insensitive
+--=sort
+n.&gt;m : results; off=n
+m: Clear list model and add matching entries
+m: Restore previous selection if still present
+combinedFragment=loop~stats m e
+m:[each entry in all]
+m-&gt;&gt;&gt;e : getPlaytime(); on=e
+e.&gt;m : hours; off=e
+m-&gt;&gt;&gt;e : isComplete(); on=e
+e.&gt;m : complete; off=e
+m: Accumulate total hours and completed games
+--=stats
+m: Update library statistics using all entries
+combinedFragment=alt~empty u m
+m:[results empty]
+m.&gt;u : No matching games
+..=empty
+m:[results not empty]
+m.&gt;u : Matching games and result count
+--=empty
+off=m
+tick=
+off=m
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

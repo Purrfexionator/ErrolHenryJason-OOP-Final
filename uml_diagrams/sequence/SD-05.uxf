@@ -1,0 +1,108 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>5140</w><h>3033</h></coordinates><panel_attributes>title=SD-05 - Create Notebook Entry (UC-07)
+desc=Precondition: main notebook is displayed. The save success path is expanded. Any failed validation or storage operation is caught by AddEntryGUI.
+autoTick=true
+obj=User~u ACTOR
+obj=_main : MainGUI_~m
+obj=_add : AddEntryGUI_~a CREATED_LATER EXECUTION
+obj=_form : EntryForm_~f CREATED_LATER EXECUTION
+obj=_notebook : Notebook_~n
+obj=_storage : NotebookStorage_~s
+obj=_entry : NotebookEntry_~e CREATED_LATER EXECUTION
+obj=_objective : ChecklistEntry_~c CREATED_LATER EXECUTION
+obj=_view : ViewEntryGUI_~v CREATED_LATER EXECUTION
+
+u-&gt;m : Click Add game; on=m
+m-&gt;&gt;&gt;m + : createNewEntry()
+tick=
+m.&gt;a : new AddEntryGUI(main)
+a.&gt;f : new EntryForm(null, true)
+f: Blank game fields, 0 hours, default Beat the game objective
+f.&gt;a : editable form; off=f
+a.&gt;m : add; off=a
+m-&gt;&gt;&gt;m + : showWindow(add)
+tick=
+m: Store openFrame and hide main window
+m-&gt;&gt;&gt;a : setVisible(true); on=a
+a.&gt;m : void; off=a
+m.&gt;u : New game form; off=m
+u-&gt;f : Enter name, description and tags
+combinedFragment=opt~changes
+u:[user enters playtime / manages objectives]
+ref=u f : SD-06 and SD-07
+--=changes
+combinedFragment=alt~action
+u:[Save game]
+u-&gt;a : Click Save game; on=a
+a-&gt;&gt;&gt;a + : saveEntry()
+tick=
+combinedFragment=alt~save
+u:[validation and storage succeed]
+
+a-&gt;&gt;&gt;f : buildEntry(); on=f
+f-&gt;&gt;&gt;f + : finishEditing()
+tick=
+f-&gt;&gt;&gt;f + : parseHours(playtimeField.getText())
+tick=
+f: Trim and deduplicate comma-separated tags
+combinedFragment=loop~obj f c
+f:[each objective row]
+f.&gt;c : new ChecklistEntry(name, description, difficulty, checked)
+c: Validate name and difficulty
+c.&gt;f : objective; off=c
+--=obj
+f.&gt;e : new NotebookEntry(name, description, hours, tags, objectives)
+e: Validate name and hours, copy lists
+e.&gt;f : entry; off=e
+f.&gt;a : entry; off=f
+
+a-&gt;&gt;&gt;m : getNotebook(); on=m
+m.&gt;a : notebook; off=m
+a-&gt;&gt;&gt;n : saveNewEntry(entry); on=n
+n-&gt;&gt;&gt;n + : validateName(entry.getName(), null)
+tick=
+n-&gt;&gt;&gt;s : exists(entry.getName()); on=s
+s.&gt;n : false (otherwise exception); off=s
+n-&gt;&gt;&gt;s : save(entry, false); on=s
+
+s-&gt;&gt;&gt;e : toJSON(); on=e
+combinedFragment=loop~json e c
+e:[each objective]
+e-&gt;&gt;&gt;c : toJSON(); on=c
+c.&gt;e : objective JSON; off=c
+--=json
+e.&gt;s : JSONObject; off=e
+s: Write temporary file and move to target .nb
+
+s.&gt;n : void; off=s
+n: Add entry to in-memory list
+n.&gt;a : void; off=n
+a.&gt;v : new ViewEntryGUI(main, entry)
+v: Create read-only EntryForm(entry, false)
+v.&gt;a : view; off=v
+a-&gt;&gt;&gt;m : showWindow(view); on=m
+m-&gt;&gt;&gt;a : dispose()
+m: Store openFrame
+m-&gt;&gt;&gt;v : setVisible(true); on=v
+v.&gt;m : void; off=v
+m.&gt;a : void; off=m
+a.&gt;u : New game overview
+..=save
+u:[IllegalArgumentException or IOException during save]
+a.&gt;u : Unable to save dialog, remain in add form
+--=save
+off=a
+..=action
+u:[Cancel or close window]
+u-&gt;a : Cancel / close; on=a
+a-&gt;&gt;&gt;m : refresh(); on=m
+m-&gt;&gt;&gt;a : dispose()
+m: Clear openFrame
+m-&gt;&gt;&gt;m + : refreshList()
+tick=
+ref=u m : SD-02 shared refreshList behavior
+m-&gt;&gt;&gt;m + : setVisible(true)
+tick=
+m.&gt;a : void; off=m
+a.&gt;u : Notebook displayed; off=a
+--=action
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

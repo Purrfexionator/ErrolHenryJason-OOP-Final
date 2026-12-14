@@ -1,0 +1,75 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>2510</w><h>2206</h></coordinates><panel_attributes>title=SD-03 - View Notebook Entry (UC-05)
+desc=Precondition: main notebook is displayed. The dashboard form is read-only. Closing the window returns to the main notebook.
+autoTick=true
+obj=User~u ACTOR
+obj=_main : MainGUI_~m
+obj=_view : ViewEntryGUI_~v CREATED_LATER EXECUTION
+obj=_form : EntryForm_~f CREATED_LATER EXECUTION
+obj=_entry : NotebookEntry_~e
+obj=_objective : ChecklistEntry_~c
+
+u-&gt;m : Select a game and click View game / double-click; on=m
+m-&gt;&gt;&gt;m + : viewEntry()
+tick=
+m: Obtain selected entry from entryList
+combinedFragment=alt~selected
+m:[selected != null]
+m.&gt;v : new ViewEntryGUI(main, selected)
+v-&gt;&gt;&gt;e : getName(); on=e
+e.&gt;v : name; off=e
+v.&gt;f : new EntryForm(entry, false)
+f-&gt;&gt;&gt;e : getName(); on=e
+e.&gt;f : name; off=e
+f-&gt;&gt;&gt;e : getDescription(); on=e
+e.&gt;f : description; off=e
+f-&gt;&gt;&gt;e : getPlaytime(); on=e
+e.&gt;f : hours; off=e
+f-&gt;&gt;&gt;e : getTags(); on=e
+e.&gt;f : tags; off=e
+f-&gt;&gt;&gt;e : getChecklist(); on=e
+e.&gt;f : objectives; off=e
+combinedFragment=loop~rows f c
+f:[each objective]
+f-&gt;&gt;&gt;c : isChecked(); on=c
+c.&gt;f : checked; off=c
+f: Read objective name, description and difficulty via getters
+--=rows
+f-&gt;&gt;&gt;f + : createOverview(entry)
+tick=
+f-&gt;&gt;&gt;f + : refreshTitle()
+tick=
+f-&gt;&gt;&gt;f + : refreshProgress()
+tick=
+f-&gt;&gt;&gt;f + : refreshPlaytime()
+tick=
+f.&gt;v : read-only form; off=f
+v.&gt;m : view; off=v
+m-&gt;&gt;&gt;m + : showWindow(view)
+tick=
+m: Dispose previous secondary frame if present
+m: Store openFrame and hide main window
+m-&gt;&gt;&gt;v : setVisible(true); on=v
+v.&gt;m : void; off=v
+m.&gt;u : Game overview displayed
+..=selected
+m:[selected == null]
+m: No action (View button normally disabled)
+--=selected
+off=m
+combinedFragment=opt~back
+u:[overview displayed and Back / window close]
+u-&gt;v : Back to notebook; on=v
+v-&gt;&gt;&gt;v + : closeEntry()
+tick=
+v-&gt;&gt;&gt;m : refresh(); on=m
+m-&gt;&gt;&gt;v : dispose()
+m: Clear openFrame
+m-&gt;&gt;&gt;m + : refreshList()
+tick=
+ref=u m : SD-02 shared refreshList behavior
+m-&gt;&gt;&gt;m + : setVisible(true)
+tick=
+m.&gt;v : void; off=m
+v.&gt;u : Notebook displayed; off=v
+--=back
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

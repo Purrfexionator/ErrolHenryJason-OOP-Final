@@ -1,0 +1,50 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>2250</w><h>1391</h></coordinates><panel_attributes>title=SD-07a - Manage Objectives and Completion Status (UC-09, UC-10)
+desc=Precondition: editable EntryForm. Table rows are temporary form state. New saved objective objects are built on save (SD-04 / SD-05); a new form also seeds the default objective. SD-07b expands the synchronous model callback.
+autoTick=true
+obj=User~u ACTOR
+obj=_form : EntryForm_~f
+obj=_checklist : JTable_~t
+obj=_model : DefaultTableModel_~d
+obj=_progress : JProgressBar_~p
+obj=_achievementCount : JLabel_~l
+
+combinedFragment=alt~action
+u:[Add objective]
+u-&gt;f : Click Add objective; on=f
+f-&gt;&gt;&gt;f + : addObjective()
+tick=
+f-&gt;&gt;&gt;f + : finishEditing()
+tick=
+combinedFragment=opt~add
+f:[editing finished successfully]
+f-&gt;&gt;&gt;d : addRow(false, blank name, blank description, Medium); on=d
+ref=f l : SD-07b - Refresh objective progress
+d.&gt;f : void; off=d
+f-&gt;&gt;&gt;t : setRowSelectionInterval(row, row)
+f-&gt;&gt;&gt;t : editCellAt(row, 1)
+--=add
+off=f
+..=action
+u:[Remove objective]
+u-&gt;f : Click Remove objective; on=f
+f-&gt;&gt;&gt;f + : removeObjective()
+tick=
+f-&gt;&gt;&gt;t : getSelectedRow(); on=t
+t.&gt;f : row; off=t
+combinedFragment=opt~remove
+f:[row &gt;= 0]
+f: Cancel active cell editing if necessary
+f-&gt;&gt;&gt;d : removeRow(row); on=d
+ref=f l : SD-07b - Refresh objective progress
+d.&gt;f : void; off=d
+--=remove
+off=f
+..=action
+u:[Edit objective fields or check/uncheck]
+u-&gt;t : Edit cell or toggle Completed checkbox; on=t
+t-&gt;&gt;&gt;d : setValueAt(value, row, column); on=d
+ref=f l : SD-07b - Refresh objective progress
+d.&gt;t : void; off=d
+off=t
+--=action
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

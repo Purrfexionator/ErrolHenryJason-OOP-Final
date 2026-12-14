@@ -1,0 +1,27 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>1420</w><h>740</h></coordinates><panel_attributes>title=SD-07b - Refresh objective progress (UC-09, UC-10)
+desc=Expansion of SD-07a ref, not a subsequent event. The registered TableModelListener invokes refreshProgress() during each model notification.
+autoTick=true
+obj=_form : EntryForm_~f
+obj=_model : DefaultTableModel_~d
+obj=_progress : JProgressBar_~p
+obj=_achievementCount : JLabel_~l
+
+d-&gt;&gt;&gt;f : TableModelListener callback; on=f
+f-&gt;&gt;&gt;f + : refreshProgress()
+tick=
+f-&gt;&gt;&gt;d : getRowCount(); on=d
+d.&gt;f : total; off=d
+combinedFragment=loop~count f d
+f:[each objective row]
+f-&gt;&gt;&gt;d : getValueAt(i, 0); on=d
+d.&gt;f : status; off=d
+f: Count completed statuses
+--=count
+f: Calculate percentage (0 if checklist empty)
+f-&gt;&gt;&gt;p : setValue(rounded percentage); on=p
+f-&gt;&gt;&gt;p : setString(percentage complete)
+p.&gt;f : void; off=p
+f-&gt;&gt;&gt;l : setText(done / total Achievements); on=l
+l.&gt;f : void; off=l
+f.&gt;d : void; off=f
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

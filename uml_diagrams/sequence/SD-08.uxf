@@ -1,0 +1,60 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>20</x><y>20</y><w>2110</w><h>1731</h></coordinates><panel_attributes>title=SD-08 - Delete Notebook Entry (UC-11)
+desc=Precondition: user has opened the existing game in EditEntryGUI (SD-03 / SD-04 navigation). A declined confirmation changes nothing.
+autoTick=true
+obj=User~u ACTOR
+obj=_edit : EditEntryGUI_~a
+obj=_main : MainGUI_~m
+obj=_notebook : Notebook_~n
+obj=_storage : NotebookStorage_~s
+obj=_entry : NotebookEntry_~e
+
+u-&gt;a : Click Delete game; on=a
+a-&gt;&gt;&gt;a + : deleteEntry()
+tick=
+a-&gt;&gt;&gt;e : getName(); on=e
+e.&gt;a : name; off=e
+a.&gt;u : Confirmation dialog: permanently delete game?
+u-&gt;a : Yes / No
+combinedFragment=alt~confirm
+u:[answer is Yes]
+a-&gt;&gt;&gt;m : getNotebook(); on=m
+m.&gt;a : notebook; off=m
+a-&gt;&gt;&gt;n : deleteEntry(entry); on=n
+combinedFragment=alt~valid
+n:[entry exists]
+n-&gt;&gt;&gt;e : getName(); on=e
+e.&gt;n : name; off=e
+n-&gt;&gt;&gt;s : delete(name); on=s
+s: Files.deleteIfExists(pathFor(name))
+combinedFragment=alt~disk
+s:[delete succeeds]
+s.&gt;n : void; off=s
+n: Remove entry from in-memory list
+n.&gt;a : void; off=n
+a-&gt;&gt;&gt;m : refresh(); on=m
+m-&gt;&gt;&gt;a : dispose()
+m: Clear openFrame
+m-&gt;&gt;&gt;m + : refreshList()
+tick=
+ref=u n : SD-02 shared refreshList behavior
+m-&gt;&gt;&gt;m + : setVisible(true)
+tick=
+m.&gt;a : void; off=m
+a.&gt;u : Notebook displayed with entry removed
+..=disk
+s:[IOException]
+s.&gt;n : IOException
+n.&gt;a : IOException
+a.&gt;u : Unable to delete dialog
+--=disk
+..=valid
+n:[entry not found]
+n.&gt;a : IllegalArgumentException
+a.&gt;u : Unable to delete dialog
+--=valid
+..=confirm
+u:[answer is not Yes]
+a: Return without deletion
+--=confirm
+off=a
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

@@ -1,0 +1,121 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>0</x><y>0</y><w>5700</w><h>3460</h></coordinates><panel_attributes>title=SD-04 - Edit Notebook Entry (UC-06)
+desc=Precondition: existing overview is open. The save success path is expanded. Error operand represents an exception at any preceding save operation; cancellation restores original entry.
+autoTick=true
+obj=User~u ACTOR
+obj=_view : ViewEntryGUI_~v
+obj=_main : MainGUI_~m
+obj=_edit : EditEntryGUI_~a CREATED_LATER EXECUTION
+obj=_form : EntryForm_~f CREATED_LATER EXECUTION
+obj=_notebook : Notebook_~n
+obj=_storage : NotebookStorage_~s
+obj=_updated : NotebookEntry_~e CREATED_LATER EXECUTION
+obj=_objective : ChecklistEntry_~c CREATED_LATER EXECUTION
+obj=_newView : ViewEntryGUI_~w CREATED_LATER EXECUTION
+
+u-&gt;v : Click Edit game; on=v
+v-&gt;&gt;&gt;v + : editEntry()
+tick=
+v.&gt;a : new EditEntryGUI(main, original)
+a.&gt;f : new EntryForm(original, true)
+f: Initialize fields, checklist and progress from original
+f.&gt;a : editable form; off=f
+a.&gt;v : edit; off=a
+v-&gt;&gt;&gt;m : showWindow(edit); on=m
+m-&gt;&gt;&gt;v : dispose()
+m: Store openFrame and hide main window
+m-&gt;&gt;&gt;a : setVisible(true); on=a
+a.&gt;m : void; off=a
+m.&gt;v : void; off=m
+v.&gt;u : Editable game form; off=v
+u-&gt;f : Modify name, description or tags as needed
+combinedFragment=opt~changes
+u:[user changes playtime / objectives]
+ref=u f : SD-06 and SD-07
+--=changes
+combinedFragment=alt~action
+u:[Save changes]
+u-&gt;a : Click Save changes; on=a
+a-&gt;&gt;&gt;a + : saveEntry()
+tick=
+combinedFragment=alt~save
+u:[validation and storage succeed]
+
+a-&gt;&gt;&gt;f : buildEntry(); on=f
+f-&gt;&gt;&gt;f + : finishEditing()
+tick=
+f-&gt;&gt;&gt;f + : parseHours(playtimeField.getText())
+tick=
+f: Trim and deduplicate comma-separated tags
+combinedFragment=loop~obj f c
+f:[each objective row]
+f.&gt;c : new ChecklistEntry(name, description, difficulty, checked)
+c: Validate name and difficulty
+c.&gt;f : objective; off=c
+--=obj
+f.&gt;e : new NotebookEntry(name, description, hours, tags, objectives)
+e: Validate name and hours, copy lists
+e.&gt;f : entry; off=e
+f.&gt;a : entry; off=f
+
+a-&gt;&gt;&gt;m : getNotebook(); on=m
+m.&gt;a : notebook; off=m
+a-&gt;&gt;&gt;n : updateEntry(original, updated); on=n
+n: Locate original entry
+n-&gt;&gt;&gt;n + : validateName(updated.getName(), original)
+tick=
+n-&gt;&gt;&gt;s : sameFile(originalName, updatedName); on=s
+s.&gt;n : sameFile; off=s
+combinedFragment=opt~rename n s
+n:[different file]
+n-&gt;&gt;&gt;s : exists(updatedName); on=s
+s.&gt;n : false (otherwise exception); off=s
+--=rename
+n: Reject unsupported case-only rename
+n-&gt;&gt;&gt;s : save(updated, sameFile); on=s
+
+s-&gt;&gt;&gt;e : toJSON(); on=e
+combinedFragment=loop~json e c
+e:[each objective]
+e-&gt;&gt;&gt;c : toJSON(); on=c
+c.&gt;e : objective JSON; off=c
+--=json
+e.&gt;s : JSONObject; off=e
+s: Write temporary file and move to target .nb
+
+s: Replace existing file atomically when supported
+s.&gt;n : void; off=s
+combinedFragment=opt~cleanup n s
+n:[different file]
+n-&gt;&gt;&gt;s : delete(originalName); on=s
+s.&gt;n : void; off=s
+--=cleanup
+n: Replace entry at original index
+n.&gt;a : void; off=n
+a.&gt;w : new ViewEntryGUI(main, updated)
+w: Create read-only EntryForm(updated, false)
+w.&gt;a : newView; off=w
+a-&gt;&gt;&gt;m : showWindow(newView); on=m
+m-&gt;&gt;&gt;a : dispose()
+m: Store openFrame
+m-&gt;&gt;&gt;w : setVisible(true); on=w
+w.&gt;m : void; off=w
+m.&gt;a : void; off=m
+a.&gt;u : Updated overview
+..=save
+u:[IllegalArgumentException or IOException during save]
+n: On old-file deletion failure, attempt delete(updatedName) before rethrowing, suppressing any rollback IOException
+a.&gt;u : Unable to save dialog, remain in edit form
+--=save
+off=a
+..=action
+u:[Cancel or close window]
+u-&gt;a : Cancel; on=a
+a-&gt;&gt;&gt;a + : cancelEdit()
+tick=
+a: Construct ViewEntryGUI(main, original)
+a-&gt;&gt;&gt;m : showWindow(original view); on=m
+m: Dispose edit frame and show original overview
+m.&gt;a : void; off=m
+a.&gt;u : Original overview, unsaved edits discarded; off=a
+--=action
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>

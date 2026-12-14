@@ -1,0 +1,35 @@
+<diagram program="umletino" version="15.1"><zoom_level>10</zoom_level><element><id>UMLSequenceAllInOne</id><coordinates><x>190</x><y>240</y><w>1770</w><h>986</h></coordinates><panel_attributes>title=SD-06a - Update Playtime (UC-08)
+desc=Precondition: an editable EntryForm is open. The field and progress bar change immediately. Persistence occurs only on save. SD-06b runs synchronously for each document change; setText may fire multiple notifications.
+autoTick=true
+obj=User~u ACTOR
+obj=_form : EntryForm_~f
+obj=_playtimeField : JTextField_~t
+obj=_timeProgress : JProgressBar_~p
+
+combinedFragment=alt~mode
+u:[manual entry]
+u-&gt;t : Enter total hours; on=t
+ref=f p : SD-06b - Refresh playtime on document change
+off=t
+..=mode
+u:[quick-add button]
+u-&gt;f : Click +0.5 / +1 / +2 / +5 hours; on=f
+f-&gt;&gt;&gt;f + : addPlaytime(increment)
+tick=
+f-&gt;&gt;&gt;t : getText(); on=t
+t.&gt;f : current text; off=t
+f-&gt;&gt;&gt;f + : parseHours(value)
+tick=
+combinedFragment=alt~increment
+f:[valid current value and finite sum]
+f: Add increment using BigDecimal
+f-&gt;&gt;&gt;t : setText(updated hours); on=t
+ref=f p : SD-06b - Refresh playtime on document change
+t.&gt;f : void; off=t
+..=increment
+f:[invalid current value or overflow]
+f.&gt;u : Invalid playtime warning
+--=increment
+off=f
+--=mode
+</panel_attributes><additional_attributes></additional_attributes></element></diagram>
