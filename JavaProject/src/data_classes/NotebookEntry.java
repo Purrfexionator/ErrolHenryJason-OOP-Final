@@ -1,156 +1,170 @@
+
 package data_classes;
 
-import org.json.JSONObject;
-import org.json.JSONArray;
-
-import java.io.IOException;
-import java.nio.file.*;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Locale;
 
-public class NotebookEntry {
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-    public String name;
-    public String description;
-    public double playtime;
+/**
+ * Represents a game's details and completion progress.
+ */
+public final class NotebookEntry {
 
-    public ArrayList<String> tags;
-
-    private ArrayList<ChecklistEntry> checklist;
+    private final String name;
+    private final String description;
+    private final double playtime;
+    private final List<String> tags;
+    private final List<ChecklistEntry> checklist;
 
     public NotebookEntry(String name) {
-
-        this.name = name;
-        this.description = "";
-        this.playtime = 0;
-
-        this.tags = new ArrayList<String>();
-
-        this.checklist = new ArrayList<ChecklistEntry>();
-
-        this.checklist.add(
-            new ChecklistEntry("Beat the game")
+        this(
+            name, "", 0,
+            List.of(),
+            List.of(new ChecklistEntry("Beat the game"))
         );
     }
 
+    public NotebookEntry(String name, String description,
+                         double playtime, List<String> tags,
+                         List<ChecklistEntry> checklist) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                "Enter a game name."
+            );
+        }
+
+        if (!Double.isFinite(playtime) || playtime < 0) {
+            throw new IllegalArgumentException(
+                "Invalid playtime."
+            );
+        }
+
+        this.name = name.trim();
+        this.description = Objects.requireNonNull(description);
+        this.playtime = playtime;
+        this.tags = List.copyOf(tags);
+        this.checklist = List.copyOf(checklist);
+    }
+
     public NotebookEntry(JSONObject json) {
+        this(
+            json.getString("name"),
+            json.optString("description", ""),
+            json.optDouble("playtime", 0),
+            readTags(json),
+            readChecklist(json)
+        );
+    }
 
-        this.name = json.getString("name");
-        this.description = json.optString("description", "");
-        this.playtime = json.optDouble("playtime", 0);
+    private static List<String> readTags(JSONObject json) {
 
-        this.tags = new ArrayList<String>();
+        List<String> tags = new ArrayList<>();
+        JSONArray array = json.optJSONArray("tags");
 
-        JSONArray tagData = json.optJSONArray("tags");
-
-        if (tagData != null) {
-
-            for (int i = 0; i < tagData.length(); i++) {
-
-                tags.add(tagData.getString(i));
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                tags.add(array.getString(i));
             }
         }
 
-        this.checklist = new ArrayList<ChecklistEntry>();
+        return tags;
+    }
 
-        JSONArray checks = json.getJSONArray("checklist");
+    private static List<ChecklistEntry> readChecklist(
+            JSONObject json) {
 
-        for (int i = 0; i < checks.length(); i++) {
+        List<ChecklistEntry> objectives = new ArrayList<>();
+        JSONArray array = json.getJSONArray("checklist");
 
-            JSONObject checkData = checks.getJSONObject(i);
-
-            this.checklist.add(
-                new ChecklistEntry(checkData)
+        for (int i = 0; i < array.length(); i++) {
+            objectives.add(
+                new ChecklistEntry(array.getJSONObject(i))
             );
         }
+
+        return objectives;
     }
 
-    public ArrayList<ChecklistEntry> getChecklist() {
-
-        return new ArrayList<ChecklistEntry>(checklist);
+    public String getName() {
+        return name;
     }
 
-    public void setChecklist(ArrayList<ChecklistEntry> objectives) {
-
-        this.checklist = new ArrayList<ChecklistEntry>(objectives);
+    public String getDescription() {
+        return description;
     }
 
-    public double getCompletionPercentage() {
+    public double getPlaytime() {
+        return playtime;
+    }
 
-        if (checklist.size() == 0) {
-            return 0;
-        }
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public List<ChecklistEntry> getChecklist() {
+        return checklist;
+    }
+
+    public int getCompletedCount() {
 
         int completed = 0;
 
-        for (int i = 0; i < checklist.size(); i++) {
-
-            if (checklist.get(i).checked) {
+        for (ChecklistEntry objective : checklist) {
+            if (objective.isChecked()) {
                 completed++;
             }
         }
 
-        return 100.0 * completed / checklist.size();
+        return completed;
+    }
+
+    public double getCompletionPercentage() {
+
+        if (checklist.isEmpty()) {
+            return 0;
+        }
+
+        return 100.0 * getCompletedCount() / checklist.size();
+    }
+
+    public boolean isComplete() {
+        return !checklist.isEmpty()
+            && getCompletedCount() == checklist.size();
     }
 
     public JSONObject toJSON() {
 
-        JSONObject json = new JSONObject();
+        JSONArray objectives = new JSONArray();
 
-        json.put("name", name);
-        json.put("description", description);
-        json.put("playtime", playtime);
-
-        JSONArray tagData = new JSONArray();
-
-        for (int i = 0; i < tags.size(); i++) {
-
-            tagData.put(tags.get(i));
+        for (ChecklistEntry objective : checklist) {
+            objectives.put(objective.toJSON());
         }
 
-        json.put("tags", tagData);
+        JSONArray tagArray = new JSONArray();
 
-        JSONArray checks = new JSONArray();
-
-        for (int i = 0; i < checklist.size(); i++) {
-
-            checks.put(checklist.get(i).toJSON());
+        for (String tag : tags) {
+            tagArray.put(tag);
         }
 
-        json.put("checklist", checks);
-
-        return json;
-    }
-
-    public void saveToDisk() throws IOException {
-
-        Path directory = Paths.get(Notebook.DIRECTORY);
-
-        Files.createDirectories(directory);
-
-        Path path = directory.resolve(
-            name + Notebook.EXTENSION
-        );
-
-        Path temp = Files.createTempFile(directory, "entry", ".tmp");
-
-        try {
-
-            Files.writeString(temp, this.toJSON().toString(4));
-
-            Files.move(temp, path,
-                StandardCopyOption.REPLACE_EXISTING);
-
-        } finally {
-
-            Files.deleteIfExists(temp);
-        }
+        return new JSONObject()
+            .put("name", name)
+            .put("description", description)
+            .put("playtime", playtime)
+            .put("tags", tagArray)
+            .put("checklist", objectives);
     }
 
     @Override
     public String toString() {
-
-        return name + " | " + playtime + " hrs | "
-            + String.format("%.0f", getCompletionPercentage())
-            + "% complete";
+        return String.format(
+            Locale.ROOT,
+            "%s | %.1f hrs | %.0f%% complete",
+            name, playtime, getCompletionPercentage()
+        );
     }
 }

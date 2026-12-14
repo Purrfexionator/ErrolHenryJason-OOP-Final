@@ -1,83 +1,67 @@
+
 package data_classes;
 
-import java.io.File;
 import java.io.IOException;
-
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
-import org.json.JSONObject;
-import org.json.JSONException;
+/**
+ * Manages the collection of notebook entries.
+ */
+public final class Notebook {
 
-public class Notebook {
+    public static final String DIRECTORY = "notebook_data";
 
-    public static final String DIRECTORY = "notebook_data/";
-    public static final String EXTENSION = ".nb";
+    private final List<NotebookEntry> entries = new ArrayList<>();
 
-    private ArrayList<NotebookEntry> entries;
+    private final NotebookRepository storage;
 
     public Notebook() {
-
-        entries = new ArrayList<NotebookEntry>();
+        this(new NotebookStorage(Path.of(DIRECTORY)));
     }
 
-    public void readFromDisk() {
+    public Notebook(NotebookRepository storage) {
+        this.storage = Objects.requireNonNull(storage);
+    }
+
+    public List<String> readFromDisk() throws IOException {
+
+        List<String> warnings = new ArrayList<>();
+        List<NotebookEntry> loaded = storage.loadAll(warnings);
 
         entries.clear();
 
-        File dir = new File(DIRECTORY);
-
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-
-        File[] files = dir.listFiles();
-
-        if (files == null) {
-            return;
-        }
-
-        for (int i = 0; i < files.length; i++) {
+        for (NotebookEntry entry : loaded) {
 
             try {
 
-                File f = files[i];
+                validateName(entry.getName(), null);
+                entries.add(entry);
 
-                if (f.isFile() &&
-                    f.getName().endsWith(EXTENSION)) {
+            } catch (IllegalArgumentException e) {
 
-                    JSONObject data = new JSONObject(
-                        Files.readString(f.toPath())
-                    );
-
-                    entries.add(new NotebookEntry(data));
-                }
-
-            } catch (IOException | JSONException e) {
-
-                System.out.println("Failed to read file");
+                warnings.add(
+                    entry.getName() + ": " + e.getMessage()
+                );
             }
         }
+
+        return warnings;
     }
 
-    public void AddEntry(NotebookEntry entry) {
-
-        entries.add(entry);
+    public List<NotebookEntry> getAllEntries() {
+        return List.copyOf(entries);
     }
 
-    public ArrayList<NotebookEntry> GetAllEntries() {
-
-        return new ArrayList<NotebookEntry>(entries);
-    }
-
-    // Check for invalid or duplicate game names
     private void validateName(String name, NotebookEntry original) {
 
-        if (name == null || name.trim().isEmpty()) {
-
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException(
                 "Game name cannot be empty."
             );
@@ -87,8 +71,8 @@ public class Notebook {
 
         for (int i = 0; i < name.length(); i++) {
 
-            if (invalid.indexOf(name.charAt(i)) != -1 ||
-                Character.isISOControl(name.charAt(i))) {
+            if (invalid.indexOf(name.charAt(i)) >= 0
+                    || Character.isISOControl(name.charAt(i))) {
 
                 throw new IllegalArgumentException(
                     "Game name contains invalid characters."
@@ -96,19 +80,28 @@ public class Notebook {
             }
         }
 
-        if (name.endsWith(".")) {
+        if (name.endsWith(".")
+                || name.getBytes(StandardCharsets.UTF_8).length > 240) {
 
             throw new IllegalArgumentException(
-                "Game name cannot end with a period."
+                "Game name is too long or ends with a period."
             );
         }
 
-        for (int i = 0; i < entries.size(); i++) {
+        String base = name.split("\\.", 2)[0]
+            .toUpperCase(Locale.ROOT);
 
-            NotebookEntry entry = entries.get(i);
+        if (base.matches("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]")) {
 
-            if (entry != original &&
-                entry.name.trim().equalsIgnoreCase(name.trim())) {
+            throw new IllegalArgumentException(
+                "Game name is reserved by the operating system."
+            );
+        }
+
+        for (NotebookEntry entry : entries) {
+
+            if (entry != original
+                    && entry.getName().equalsIgnoreCase(name)) {
 
                 throw new IllegalArgumentException(
                     "This game already exists."
@@ -117,79 +110,70 @@ public class Notebook {
         }
     }
 
-    // Save and add a new game
     public void saveNewEntry(NotebookEntry entry)
-        throws IOException {
+            throws IOException {
 
-        validateName(entry.name, null);
+        validateName(entry.getName(), null);
 
-        Path path = Paths.get(
-            DIRECTORY, entry.name + EXTENSION
-        );
-
-        if (Files.exists(path)) {
-
+        if (storage.exists(entry.getName())) {
             throw new IllegalArgumentException(
-                "This game already exists."
+                "This game already exists on disk."
             );
         }
 
-        entry.saveToDisk();
+        storage.save(entry, false);
 
-        AddEntry(entry);
+        entries.add(entry);
     }
 
-    // Update an existing game
     public void updateEntry(NotebookEntry original,
                             NotebookEntry updated)
-        throws IOException {
+            throws IOException {
 
         int index = entries.indexOf(original);
 
-        if (index == -1) {
+        if (index < 0) {
+            throw new IllegalArgumentException("Entry not found.");
+        }
 
+        validateName(updated.getName(), original);
+
+        boolean sameFile = storage.sameFile(
+            original.getName(), updated.getName()
+        );
+
+        if (!sameFile && storage.exists(updated.getName())) {
             throw new IllegalArgumentException(
-                "Entry not found."
+                "This game already exists on disk."
             );
         }
 
-        validateName(updated.name, original);
-
-        Path oldPath = Paths.get(
-            DIRECTORY, original.name + EXTENSION
-        );
-
-        Path newPath = Paths.get(
-            DIRECTORY, updated.name + EXTENSION
-        );
-
-        boolean sameFile = oldPath.equals(newPath);
-
-        if (Files.exists(oldPath) && Files.exists(newPath)) {
-
-            sameFile = Files.isSameFile(oldPath, newPath);
-        }
-
-        if (!sameFile && Files.exists(newPath)) {
+        if (sameFile
+                && !original.getName().equals(updated.getName())) {
 
             throw new IllegalArgumentException(
-                "This game already exists."
+                "For a case-only rename, first choose a different name."
             );
         }
 
-        updated.saveToDisk();
+        storage.save(updated, sameFile);
 
-        // Remove old file if the game was renamed
         if (!sameFile) {
 
             try {
 
-                Files.deleteIfExists(oldPath);
+                storage.delete(original.getName());
 
             } catch (IOException e) {
 
-                // Undo the new file if deleting the old one failed
-                Files.deleteIfExists(newPath);
+                try {
+
+                    storage.delete(updated.getName());
+
+                } catch (IOException rollback) {
+
+                    e.addSuppressed(rollback);
+                }
 
                 throw e;
             }
@@ -198,23 +182,83 @@ public class Notebook {
         entries.set(index, updated);
     }
 
-    // Delete an existing game
     public void deleteEntry(NotebookEntry entry)
-        throws IOException {
+            throws IOException {
 
         if (!entries.contains(entry)) {
-
-            throw new IllegalArgumentException(
-                "Entry not found."
-            );
+            throw new IllegalArgumentException("Entry not found.");
         }
 
-        Path path = Paths.get(
-            DIRECTORY, entry.name + EXTENSION
-        );
-
-        Files.deleteIfExists(path);
+        storage.delete(entry.getName());
 
         entries.remove(entry);
+    }
+
+    public List<NotebookEntry> findEntries(
+            String query, String sort, String filter) {
+
+        String search = query.trim().toLowerCase(Locale.ROOT);
+
+        List<NotebookEntry> result = new ArrayList<>();
+
+        for (NotebookEntry entry : entries) {
+
+            boolean matches = entry.getName()
+                .toLowerCase(Locale.ROOT).contains(search);
+
+            for (String tag : entry.getTags()) {
+
+                if (tag.toLowerCase(Locale.ROOT).contains(search)) {
+                    matches = true;
+                }
+            }
+
+            boolean statusMatches = switch (filter) {
+
+                case "Not started" ->
+                    entry.getCompletedCount() == 0;
+
+                case "In progress" ->
+                    entry.getCompletedCount() > 0
+                    && !entry.isComplete();
+
+                case "Completed" ->
+                    entry.isComplete();
+
+                case "Unfinished" ->
+                    !entry.isComplete();
+
+                default -> true;
+            };
+
+            if (matches && statusMatches) {
+                result.add(entry);
+            }
+        }
+
+        Comparator<NotebookEntry> alphabetical =
+            Comparator.comparing(
+                NotebookEntry::getName,
+                String.CASE_INSENSITIVE_ORDER
+            );
+
+        Comparator<NotebookEntry> comparator = switch (sort) {
+
+            case "Most Playtime" ->
+                Comparator.comparingDouble(
+                    NotebookEntry::getPlaytime
+                ).reversed().thenComparing(alphabetical);
+
+            case "Completion" ->
+                Comparator.comparingDouble(
+                    NotebookEntry::getCompletionPercentage
+                ).reversed().thenComparing(alphabetical);
+
+            default -> alphabetical;
+        };
+
+        result.sort(comparator);
+
+        return result;
     }
 }

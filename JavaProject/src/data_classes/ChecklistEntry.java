@@ -1,44 +1,82 @@
 package data_classes;
 
+import java.util.Objects;
 import org.json.JSONObject;
 
-public class ChecklistEntry {
+/**
+ * Represents an achievement or objective within a game.
+ */
+public final class ChecklistEntry {
 
-    public String name;
-    public boolean checked;
-    public String description;
-    public String difficulty;
-    public double timeSpent;
+    private final String name;
+    private final String description;
+    private final String difficulty;
+    private final boolean checked;
 
     public ChecklistEntry(String name) {
+        this(name, "", "Medium", false);
+    }
 
-        this.name = name;
-        this.checked = false;
-        this.description = "";
-        this.difficulty = "Medium";
-        this.timeSpent = 0;
+    public ChecklistEntry(String name, String description,
+                          String difficulty, boolean checked) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                "Enter an objective name."
+            );
+        }
+
+        if (!"Easy".equals(difficulty)
+                && !"Medium".equals(difficulty)
+                && !"Hard".equals(difficulty)) {
+
+            throw new IllegalArgumentException(
+                "Invalid objective difficulty."
+            );
+        }
+
+        this.name = name.trim();
+        this.description = Objects.requireNonNull(description);
+        this.difficulty = difficulty;
+        this.checked = checked;
     }
 
     public ChecklistEntry(JSONObject json) {
+        this(
+            json.getString("name"),
+            json.optString("description", ""),
+            json.optString("difficulty", "Medium"),
+            json.getBoolean("checked")
+        );
+    }
 
-        this.name = json.getString("name");
-        this.checked = json.getBoolean("checked");
+    public String getName() {
+        return name;
+    }
 
-        this.description = json.optString("description", "");
-        this.difficulty = json.optString("difficulty", "Medium");
-        this.timeSpent = json.optDouble("timeSpent", 0);
+    public String getDescription() {
+        return description;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public boolean isChecked() {
+        return checked;
+    }
+
+    public ChecklistEntry withChecked(boolean checked) {
+        return new ChecklistEntry(
+            name, description, difficulty, checked
+        );
     }
 
     public JSONObject toJSON() {
-
-        JSONObject json = new JSONObject();
-
-        json.put("name", name);
-        json.put("checked", checked);
-        json.put("description", description);
-        json.put("difficulty", difficulty);
-        json.put("timeSpent", timeSpent);
-
-        return json;
+        return new JSONObject()
+            .put("name", name)
+            .put("description", description)
+            .put("difficulty", difficulty)
+            .put("checked", checked);
     }
 }
