@@ -1,309 +1,192 @@
+
 package gui_classes;
 
-import data_classes.*;
+import data_classes.NotebookEntry;
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Dimension;
 
-import java.awt.event.*;
-import java.util.ArrayList;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 import java.io.IOException;
 
-public class EditEntryGUI extends JFrame {
+import javax.swing.*;
 
-    private NotebookEntry entry;
+/**
+ * Window for editing or deleting an existing game.
+ */
+public final class EditEntryGUI extends JFrame {
 
-    private JTextField entryName;
-    private JTextArea description;
-    private JTextField playtime;
-    private JTextField tags;
+    private static final long serialVersionUID = 1L;
 
-    private JTable checklist;
-    private DefaultTableModel model;
+    private final MainGUI main;
+    private final NotebookEntry entry;
+    private final EntryForm form;
 
-    private JButton bSave;
-    private JButton bCancel;
-    private JButton bDelete;
-    private JButton bAdd;
-    private JButton bRemove;
+    public EditEntryGUI(
+            MainGUI main, NotebookEntry entry) {
 
-    public EditEntryGUI(NotebookEntry entry) {
+        super("Edit game - " + entry.getName());
 
+        this.main = main;
         this.entry = entry;
 
-        this.setTitle("Edit Entry");
-        this.setSize(700, 500);
-        getContentPane().setLayout(null);
+        form = new EntryForm(entry, true);
 
-        // Name
-        JLabel lName = new JLabel("Game Name:");
-        lName.setBounds(30, 20, 120, 20);
+        add(form, BorderLayout.CENTER);
 
-        entryName = new JTextField(entry.name);
-        entryName.setBounds(150, 20, 500, 25);
+        // Navigation and editing buttons
 
-        // Description
-        JLabel lDescription = new JLabel("Description:");
-        lDescription.setBounds(30, 60, 120, 20);
+        JButton save =
+            new JButton("Save changes");
 
-        description = new JTextArea(entry.description);
-        description.setLineWrap(true);
+        JButton cancel =
+            new JButton("Cancel");
 
-        JScrollPane descriptionScroll = new JScrollPane(description);
-        descriptionScroll.setBounds(150, 60, 500, 60);
+        JButton delete =
+            new JButton("Delete game");
 
-        // Playtime
-        JLabel lPlaytime = new JLabel("Playtime (hours):");
-        lPlaytime.setBounds(30, 135, 120, 20);
+        save.setForeground(EntryForm.PURPLE);
+        delete.setForeground(EntryForm.RED);
 
-        playtime = new JTextField(String.valueOf(entry.playtime));
-        playtime.setBounds(150, 135, 500, 25);
-
-        // Tags
-        JLabel lTags = new JLabel("Tags:");
-        lTags.setBounds(30, 175, 120, 20);
-
-        tags = new JTextField(String.join(", ", entry.tags));
-        tags.setBounds(150, 175, 500, 25);
-
-        // Checklist
-        JLabel lChecklist = new JLabel("Objective Checklist:");
-        lChecklist.setBounds(30, 215, 200, 20);
-
-        String[] columns = {
-            "Done", "Name", "Description", "Difficulty", "Hours"
-        };
-
-        model = new DefaultTableModel(columns, 0) {
-
-            public Class<?> getColumnClass(int column) {
-
-                if (column == 0) {
-                    return Boolean.class;
-                }
-
-                return String.class;
-            }
-        };
-
-        for (ChecklistEntry objective : entry.getChecklist()) {
-
-            model.addRow(new Object[]{
-                objective.checked,
-                objective.name,
-                objective.description,
-                objective.difficulty,
-                String.valueOf(objective.timeSpent)
-            });
-        }
-
-        checklist = new JTable(model);
-
-        String[] difficulties = {"Easy", "Medium", "Hard"};
-
-        checklist.getColumnModel().getColumn(3).setCellEditor(
-            new DefaultCellEditor(new JComboBox<>(difficulties))
+        save.addActionListener(
+            event -> saveEntry()
         );
 
-        JScrollPane scrollPane = new JScrollPane(checklist);
-        scrollPane.setBounds(30, 240, 620, 120);
+        cancel.addActionListener(
+            event -> cancelEdit()
+        );
 
-        // Buttons
-        bAdd = new JButton("Add Objective");
-        bAdd.setBounds(30, 370, 150, 25);
+        delete.addActionListener(
+            event -> deleteEntry()
+        );
 
-        bRemove = new JButton("Remove Objective");
-        bRemove.setBounds(190, 370, 170, 25);
+        // Separate deletion from ordinary navigation.
 
-        bSave = new JButton("Save");
-        bSave.setBounds(30, 420, 100, 25);
+        JPanel buttons = new JPanel(
+            new BorderLayout()
+        );
 
-        bCancel = new JButton("Cancel");
-        bCancel.setBounds(280, 420, 100, 25);
+        buttons.setBackground(
+            EntryForm.BACKGROUND
+        );
 
-        bDelete = new JButton("Delete");
-        bDelete.setBounds(550, 420, 100, 25);
+        buttons.setBorder(
+            BorderFactory.createEmptyBorder(
+                8, 16, 8, 16
+            )
+        );
 
-        // Add components
-        getContentPane().add(lName);
-        getContentPane().add(entryName);
+        JPanel rightButtons = new JPanel(
+            new FlowLayout(FlowLayout.RIGHT, 10, 0)
+        );
 
-        getContentPane().add(lDescription);
-        getContentPane().add(descriptionScroll);
+        rightButtons.setOpaque(false);
 
-        getContentPane().add(lPlaytime);
-        getContentPane().add(playtime);
+        rightButtons.add(cancel);
+        rightButtons.add(save);
 
-        getContentPane().add(lTags);
-        getContentPane().add(tags);
+        buttons.add(delete, BorderLayout.WEST);
 
-        getContentPane().add(lChecklist);
-        getContentPane().add(scrollPane);
+        buttons.add(
+            rightButtons, BorderLayout.EAST
+        );
 
-        getContentPane().add(bAdd);
-        getContentPane().add(bRemove);
-        getContentPane().add(bSave);
-        getContentPane().add(bCancel);
-        getContentPane().add(bDelete);
+        add(buttons, BorderLayout.SOUTH);
 
-        // Action listener
-        ActionListener actions = new ActionListener() {
+        getRootPane().setDefaultButton(save);
 
-            public void actionPerformed(ActionEvent e) {
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 
-                if (e.getSource() == bSave) {
-                    SaveEntry();
-                }
+        addWindowListener(new WindowAdapter() {
 
-                else if (e.getSource() == bCancel) {
+            @Override
+            public void windowClosing(WindowEvent event) {
 
-                    MainGUI.mainGUI.openFrame =
-                        new ViewEntryGUI(entry);
-
-                    dispose();
-                }
-
-                else if (e.getSource() == bDelete) {
-                    DeleteEntry();
-                }
-
-                else if (e.getSource() == bAdd) {
-
-                    model.addRow(new Object[]{
-                        false, "", "", "Medium", "0"
-                    });
-                }
-
-                else if (e.getSource() == bRemove) {
-
-                    int row = checklist.getSelectedRow();
-
-                    if (row != -1) {
-
-                        if (checklist.isEditing()) {
-                            checklist.getCellEditor().cancelCellEditing();
-                        }
-
-                        model.removeRow(row);
-                    }
-                }
+                cancelEdit();
             }
-        };
+        });
 
-        bSave.addActionListener(actions);
-        bCancel.addActionListener(actions);
-        bDelete.addActionListener(actions);
-        bAdd.addActionListener(actions);
-        bRemove.addActionListener(actions);
+        setSize(880, 700);
 
-        this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        this.setResizable(false);
-        this.setVisible(true);
+        setMinimumSize(
+            new Dimension(780, 620)
+        );
     }
 
-    public void SaveEntry() {
+    /**
+     * Saves the updated game and opens its overview.
+     */
+    public void saveEntry() {
 
         try {
 
-            if (checklist.isEditing()) {
-                if (!checklist.getCellEditor().stopCellEditing()) {
-                    return;
-                }
-            }
+            NotebookEntry updated =
+                form.buildEntry();
 
-            String name = entryName.getText().trim();
+            main.getNotebook().updateEntry(
+                entry, updated
+            );
 
-            if (name.isEmpty()) {
-                throw new IllegalArgumentException("Enter a game name.");
-            }
-
-            NotebookEntry updated = new NotebookEntry(name);
-
-            updated.description = description.getText();
-            updated.playtime = Double.parseDouble(playtime.getText());
-
-            if (!Double.isFinite(updated.playtime) || updated.playtime < 0) {
-                throw new IllegalArgumentException("Invalid playtime.");
-            }
-
-            // Update tags
-            String[] tagList = tags.getText().split(",");
-
-            for (String tag : tagList) {
-
-                if (!tag.trim().isEmpty()) {
-                    updated.tags.add(tag.trim());
-                }
-            }
-
-            // Update objectives
-            ArrayList<ChecklistEntry> objectives = new ArrayList<>();
-
-            for (int i = 0; i < model.getRowCount(); i++) {
-
-                String objectiveName = model.getValueAt(i, 1).toString();
-
-                if (objectiveName.trim().isEmpty()) {
-                    throw new IllegalArgumentException(
-                        "Enter an objective name."
-                    );
-                }
-
-                ChecklistEntry objective =
-                    new ChecklistEntry(objectiveName);
-
-                objective.checked = (boolean) model.getValueAt(i, 0);
-                objective.description = model.getValueAt(i, 2).toString();
-                objective.difficulty = model.getValueAt(i, 3).toString();
-
-                objective.timeSpent = Double.parseDouble(
-                    model.getValueAt(i, 4).toString()
-                );
-
-                if (!Double.isFinite(objective.timeSpent) ||
-                    objective.timeSpent < 0) {
-
-                    throw new IllegalArgumentException(
-                        "Invalid objective time."
-                    );
-                }
-
-                objectives.add(objective);
-            }
-
-            updated.setChecklist(objectives);
-
-            MainGUI.notebook.updateEntry(entry, updated);
-
-            MainGUI.mainGUI.refresh();
+            main.showWindow(
+                new ViewEntryGUI(main, updated)
+            );
 
         } catch (IOException | IllegalArgumentException e) {
 
-            JOptionPane.showMessageDialog(this, e.getMessage());
+            JOptionPane.showMessageDialog(
+                this,
+                e.getMessage(),
+                "Unable to save",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
-    public void DeleteEntry() {
+    /**
+     * Discards unsaved edits and restores the original view.
+     */
+    private void cancelEdit() {
+
+        main.showWindow(
+            new ViewEntryGUI(main, entry)
+        );
+    }
+
+    /**
+     * Deletes the game after user confirmation.
+     */
+    public void deleteEntry() {
 
         int answer = JOptionPane.showConfirmDialog(
             this,
-            "Delete this entry?",
-            "Confirm Delete",
-            JOptionPane.YES_NO_OPTION
+            "Permanently delete " + entry.getName() + "?",
+            "Confirm deletion",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
         );
 
-        if (answer == JOptionPane.YES_OPTION) {
+        if (answer != JOptionPane.YES_OPTION) {
 
-            try {
+            return;
+        }
 
-                MainGUI.notebook.deleteEntry(entry);
+        try {
 
-                MainGUI.mainGUI.refresh();
+            main.getNotebook().deleteEntry(entry);
 
-            } catch (IOException | IllegalArgumentException e) {
+            main.refresh();
 
-                JOptionPane.showMessageDialog(this, e.getMessage());
-            }
+        } catch (IOException | IllegalArgumentException e) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                e.getMessage(),
+                "Unable to delete",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 }
