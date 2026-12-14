@@ -47,8 +47,7 @@ public final class MainGUI extends JFrame {
                 "All games",
                 "Not started",
                 "In progress",
-                "Completed",
-                "Unfinished"
+                "Completed"
             }
         );
 

@@ -216,17 +216,16 @@ public final class Notebook {
             boolean statusMatches = switch (filter) {
 
                 case "Not started" ->
-                    entry.getCompletedCount() == 0;
+                    entry.getPlaytime() == 0
+                    && entry.getCompletedCount() == 0;
 
                 case "In progress" ->
-                    entry.getCompletedCount() > 0
+                    (entry.getPlaytime() > 0
+                    || entry.getCompletedCount() > 0)
                     && !entry.isComplete();
 
                 case "Completed" ->
                     entry.isComplete();
-
-                case "Unfinished" ->
-                    !entry.isComplete();
 
                 default -> true;
             };
